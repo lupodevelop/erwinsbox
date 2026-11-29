@@ -1,0 +1,16 @@
+<svg class="box-illustration" viewBox="0 0 440 390" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="224" cy="328" rx="142" ry="23" fill="#164452" opacity=".07" />
+  <path d="m215 116 124 64-124 68-124-68 124-64Z" fill="#163EA8" />
+  <path d="m91 180 124 68v112L91 289V180Z" fill="#426EFF" />
+  <path d="m215 248 124-68v109l-124 71V248Z" fill="#1944D5" />
+  <path d="m215 116 124 64 48-45-124-65-48 46Z" fill="#FFB72B" />
+  <path d="m91 180 124-64-51-49-124 65 51 48Z" fill="#FFD571" />
+  <path d="m91 180 124 68-56 42-123-69 55-41Z" fill="#9BB4FF" />
+  <path d="m215 248 124-68 57 41-124 69-57-42Z" fill="#CFDBFF" />
+  <path d="m183 176 7-41 23 20 22-20 10 42" fill="#F8F6EE" />
+  <ellipse cx="214" cy="180" rx="35" ry="28" fill="#F8F6EE" />
+  <path d="m200 178 4 1m20-1 4-1" stroke="#21434C" stroke-width="4" stroke-linecap="round" />
+  <path d="m210 188 4 3 4-3m-37-4 13 2m40 0 13-3" stroke="#21434C" stroke-width="2" stroke-linecap="round" />
+  <path class="cat-whiskers" d="m194 193-15 3m55-3 15 3" stroke="#21434C" stroke-width="2" stroke-linecap="round" />
+  <path d="m137 256 34 19m-34-9 22 12" stroke="#C2D0FF" stroke-width="3" stroke-linecap="round" />
+</svg>

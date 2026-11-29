@@ -1,8 +1,24 @@
 # Erwin’s Box
 
+<p align="center">
+  <img src="website/public/erwins-box.svg" alt="The Erwin’s Box illustration: a cat in an open blue and yellow box" width="320">
+</p>
+
 End-to-end encrypted group chat for the browser and desktop. Rooms support text, files, voice, read-once messages, expiry and cover traffic. The creator approves who joins and can remove members or close the room.
 
-## Run locally
+## Native desktop app
+
+The Rust desktop app can host a room from your device or join an invitation. It uses embedded Tor (Arti) to publish a fresh onion address when you host and to connect to onion invitations. Text, files, voice, read-once messages and expiry are available in the native client.
+
+To build and launch the graphical app:
+
+```sh
+cargo run --locked -p erwinsbox-app
+```
+
+Create a room in the app or paste an invite link to join. Browser participants can use the same invite. Compare the safety code before sharing sensitive content.
+
+## Browser client
 
 ```sh
 cargo run --locked -p erwinsbox-server
