@@ -44,7 +44,7 @@ The [candidate verification summary](website/src/data/verification.json) records
 
 ## Build
 
-`scripts/release.sh` builds the portable browser client, relay and desktop app and prints their SHA-256 hashes. See [website/README.md](website/README.md) for the Astro site.
+`scripts/release.sh` builds the portable browser client, relay and desktop app and prints their SHA-256 hashes.
 
 ## Privacy limits
 
