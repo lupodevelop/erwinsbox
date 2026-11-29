@@ -59,4 +59,4 @@ The relay can observe connections and timing. Removal takes effect for each send
 
 <a href="https://ko-fi.com/lupodevelop"><img src="assets/ko-fi-fire.gif" width="88" alt="Support lupodevelop on Ko-fi"></a>
 
-[Support the project on Ko-fi](https://ko-fi.com/lupodevelop). GIF by Sammy Doo.
+[Support the project on Ko-fi](https://ko-fi.com/lupodevelop).
