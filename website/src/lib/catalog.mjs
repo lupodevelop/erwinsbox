@@ -3,7 +3,7 @@ export function validateCatalog(data) {
   if (data.repository !== null && !/^[\w.-]+\/[\w.-]+$/.test(data.repository)) throw new Error('Repository non valido');
   const versions = new Set();
   for (const release of data.releases) {
-    if (!/^v?\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(release.version) || versions.has(release.version)) throw new Error('Versione non valida o duplicata');
+    if (!/^v?\d+\.\d+\.\d+(?:-(?:beta|rc)\.\d+)?$/.test(release.version) || versions.has(release.version)) throw new Error('Versione non valida o duplicata');
     versions.add(release.version);
     if (!/^[a-f0-9]{40}$/.test(release.commit) || !['development', 'verified'].includes(release.channel)) throw new Error('Identità della build non valida');
     if (!Array.isArray(release.assets) || !Array.isArray(release.reportIds) || !Array.isArray(release.contributors)) throw new Error('Metadati della release incompleti');

@@ -4,7 +4,7 @@ import BoxArt from '../components/BoxArt.astro';
 import Icon from '../components/Icon.astro';
 import Mark from '../components/Mark.astro';
 import evidence from '../data/verification.json';
-import { path } from '../lib/site';
+import { catalog, path } from '../lib/site';
 ---
 <Layout title="A conversation, just for now" active="home">
   <section class="hero wrap">
@@ -13,7 +13,7 @@ import { path } from '../lib/site';
       <h1>A conversation.<br /><em>Just for now.</em></h1>
       <p class="hero-description">Open a box. Share a link. Exchange text, files and voice with end-to-end encryption, a relay you can host yourself, and optional transport over the Tor™ network.</p>
       <div class="actions"><a class="button primary" href={path('verification/')}>Read the verification <span aria-hidden="true">↗</span></a><a class="text-link" href={path('downloads/')}>Explore the builds <span aria-hidden="true">→</span></a></div>
-      <p class="hero-note">The complete v5 beta candidate passed verification. Public downloads are pending.</p>
+      <p class="hero-note">The complete v5 beta candidate passed verification. {catalog.releases.length ? 'Beta downloads are available.' : 'Public downloads are pending.'}</p>
     </div>
     <BoxArt />
   </section>

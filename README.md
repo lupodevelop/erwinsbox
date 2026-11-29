@@ -11,6 +11,8 @@
 
 End-to-end encrypted group chat for the browser and desktop. Rooms support text, files, voice, read-once messages, expiry and cover traffic. The creator approves who joins and can remove members or close the room.
 
+[Download the v5 beta](https://github.com/lupodevelop/erwinsbox/releases/tag/v0.1.0-beta.1) · [Website](https://lupodevelop.github.io/erwinsbox/)
+
 ## Native desktop app
 
 The Rust desktop app can host a room from your device or join an invitation. It uses embedded Tor (Arti) to publish a fresh onion address when you host and to connect to onion invitations. Text, files, voice, read-once messages and expiry are available in the native client.
@@ -52,3 +54,9 @@ The [candidate verification summary](website/src/data/verification.json) records
 ## Privacy limits
 
 The relay can observe connections and timing. Removal takes effect for each sender when it adopts the updated membership. Recipients can keep a copy of content they receive, including read-once and expiring messages.
+
+## Support
+
+<a href="https://ko-fi.com/lupodevelop"><img src="assets/ko-fi-fire.gif" width="88" alt="Support lupodevelop on Ko-fi"></a>
+
+[Support the project on Ko-fi](https://ko-fi.com/lupodevelop). GIF by Sammy Doo.

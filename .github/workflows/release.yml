@@ -1,0 +1,88 @@
+name: Build and release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_verified_beta:
+        description: Publish the prepared beta after the build passes
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: '2'
+      RUSTUP_TOOLCHAIN: '1.98.0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version-file: website/.node-version
+      - name: Fetch locked dependencies
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          cargo fetch --locked --target aarch64-apple-darwin
+      - name: Test the protocol and build the application
+        run: |
+          node test/v5_vectors.mjs
+          node test/v5_client.mjs
+          cargo test --locked --offline -p erwinsbox-proto --features testing --test v5_vectors --test v5_client
+          sh scripts/release.sh | tee build-SHA256SUMS
+        shell: bash
+      - name: Check and package the CI build
+        run: |
+          mkdir ci-build
+          cp target/release/erwinsbox-app target/release/erwinsbox-server web/dist/erwins-box.html ci-build/
+          cp build-SHA256SUMS ci-build/SHA256SUMS
+          cd ci-build
+          shasum -a 256 -c SHA256SUMS
+          tar -czf ../erwinsbox-ci-macos-arm64.tar.gz .
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: erwinsbox-ci-macos-arm64
+          path: erwinsbox-ci-macos-arm64.tar.gz
+          if-no-files-found: error
+
+  publish-beta:
+    if: inputs.publish_verified_beta && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify and publish the previously tested beta assets
+        run: |
+          set -euo pipefail
+          candidate=$(jq -ce '.releases[0] | select(.channel == "verified")' website/src/data/catalog.json)
+          tag=$(jq -er '.version' <<< "$candidate")
+          source_commit=$(jq -er '.commit' <<< "$candidate")
+          jq -r '.assets[] | "\(.sha256)  \(.name)"' <<< "$candidate" > SHA256SUMS
+          checksum_digest="$(sha256sum SHA256SUMS | cut -d ' ' -f 1)"
+          release=$(gh release view "$tag" --json isDraft,isPrerelease,targetCommitish,assets)
+          jq -e --arg source "$source_commit" --arg digest "$checksum_digest" --argjson candidate "$candidate" '
+            .isPrerelease and .targetCommitish == $source and
+            (.assets | map(select(.state == "uploaded") | {key: .name, value: .digest}) | from_entries) ==
+            ($candidate.assets | map({key: .name, value: ("sha256:" + .sha256)})
+             | from_entries | .SHA256SUMS = ("sha256:" + $digest))
+          ' <<< "$release"
+          if jq -e '.isDraft' <<< "$release"; then
+            gh release edit "$tag" --draft=false
+          fi

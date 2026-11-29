@@ -1,6 +1,48 @@
 {
   "schemaVersion": 1,
   "repository": "lupodevelop/erwinsbox",
-  "releases": [],
-  "reports": []
+  "releases": [
+    {
+      "version": "v0.1.0-beta.1",
+      "commit": "1d88c050c2876a2b07ec1c5453accbb78594e675",
+      "channel": "verified",
+      "reportIds": [
+        "v5-beta"
+      ],
+      "assets": [
+        {
+          "name": "erwinsbox-server",
+          "target": "Relay · macOS Apple Silicon (arm64)",
+          "sha256": "0a6a04a368d974261647008290bf0adcb49d6ac917d1ae821c1f775690f7a6b4",
+          "bytes": 2317648,
+          "url": "https://github.com/lupodevelop/erwinsbox/releases/download/v0.1.0-beta.1/erwinsbox-server"
+        },
+        {
+          "name": "erwinsbox-app",
+          "target": "Native desktop · macOS Apple Silicon (arm64)",
+          "sha256": "99285d551ee7dca8014212fa8b3f669c82e731fe6d4932b91d50abe8a8db65c2",
+          "bytes": 37966464,
+          "url": "https://github.com/lupodevelop/erwinsbox/releases/download/v0.1.0-beta.1/erwinsbox-app"
+        },
+        {
+          "name": "erwins-box.html",
+          "target": "Portable browser client",
+          "sha256": "8aa1848d5692e124386430fbd452cbe305aa60d7ea16c58db4dfc63505faff1e",
+          "bytes": 233328,
+          "url": "https://github.com/lupodevelop/erwinsbox/releases/download/v0.1.0-beta.1/erwins-box.html"
+        }
+      ],
+      "contributors": []
+    }
+  ],
+  "reports": [
+    {
+      "id": "v5-beta",
+      "title": "Protocol v5 beta verification",
+      "commit": "1d88c050c2876a2b07ec1c5453accbb78594e675",
+      "status": "accepted",
+      "scope": "Verification applies to the three files identified by their SHA-256 hashes. The maintainer verified those exact bytes against a separate development snapshot. The public tag identifies the distributable source tree.",
+      "url": "https://github.com/lupodevelop/erwinsbox/blob/1d88c050c2876a2b07ec1c5453accbb78594e675/website/src/data/verification.json"
+    }
+  ]
 }
