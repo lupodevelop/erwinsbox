@@ -1,0 +1,151 @@
+<canvas class="packets" aria-hidden="true"></canvas>
+<script is:inline>
+
+  (() => {
+    const canvas = document.querySelector('.packets');
+    const main = document.querySelector('main');
+    const ctx = canvas.getContext('2d');
+    if (!ctx || !main) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const GRID = 24, HEX = '0123456789abcdef', EVIL = '#ff3b3b';
+    let width = 0, height = 0, left = 0, right = 0, packets = [], pings = [], frame = 0, running = false;
+
+    const colors = () => { const s = getComputedStyle(canvas); return { dot: s.color, link: s.borderTopColor }; };
+    const lane = (from, to) => from + GRID * Math.floor(Math.random() * Math.max(1, Math.floor((to - from) / GRID)));
+    const byte = () => HEX[Math.random() * 16 | 0] + HEX[Math.random() * 16 | 0];
+
+    function spawn() {
+      const leftSide = Math.random() < .5;
+      const [from, to] = leftSide ? [GRID, left - GRID] : [right + GRID, width - GRID];
+      if (to - from < GRID) return;
+      const speed = .5 + Math.random() * 1.1;
+      if (Math.random() < .55) {
+
+        const y = lane(GRID * 3, height - GRID);
+        const evil = Math.random() < .2;
+        const outgoing = !evil && Math.random() < .5;
+        const rail = leftSide ? left : right, edge = leftSide ? 0 : width;
+        const x = outgoing ? rail : edge;
+        const dx = (outgoing ? (leftSide ? -1 : 1) : (leftSide ? 1 : -1)) * speed * 1.4;
+        if (outgoing) pings.push({ x: rail, y, age: 0 });
+        packets.push({ x, y, dx, dy: 0, rail, edge, outgoing, glyph: null, evil, life: 45 });
+      } else {
+        const x = lane(from, to);
+        const down = Math.random() < .5;
+        packets.push({ x, y: down ? -GRID : height + GRID, dx: 0, dy: (down ? 1 : -1) * speed, glyph: Math.random() < .4 ? byte() : null });
+      }
+    }
+
+    function draw() {
+      const { dot, link } = colors();
+      ctx.clearRect(0, 0, width, height);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, left, height);
+      ctx.rect(right, 0, width - right, height);
+      ctx.clip();
+      ctx.fillStyle = dot;
+      ctx.globalAlpha = .45;
+      for (let x = GRID; x < width; x += GRID) {
+        if (x > left - 4 && x < right + 4) continue;
+        for (let y = GRID; y < height; y += GRID) ctx.fillRect(x - .5, y - .5, 1, 1);
+      }
+      ctx.font = '10px ui-monospace, Menlo, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (const p of packets) {
+        if (p.evil) { drawImp(p); continue; }
+        const len = Math.hypot(p.dx, p.dy) || 1, ux = p.dx / len, uy = p.dy / len;
+        for (let i = 5; i >= 1; i--) {
+          ctx.globalAlpha = .5 - i * .08;
+          ctx.fillStyle = dot;
+          if (p.glyph) ctx.fillText(p.glyph[(i + (frame >> 3)) % 2], p.x - ux * i * 11, p.y - uy * i * 11);
+          else ctx.fillRect(p.x - ux * i * 6 - 1.5, p.y - uy * i * 6 - 1.5, 3, 3);
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = link;
+        if (p.glyph) ctx.fillText(p.glyph, p.x, p.y);
+        else ctx.fillRect(p.x - 2.5, p.y - 2.5, 5, 5);
+      }
+      for (const g of pings) {
+        const r = 3 + g.age * .6;
+        ctx.globalAlpha = Math.max(0, 1 - g.age / 30);
+        ctx.strokeStyle = g.blocked ? EVIL : link;
+        ctx.strokeRect(g.x - r, g.y - r, r * 2, r * 2);
+        if (g.blocked) {
+
+          ctx.fillStyle = EVIL;
+          ctx.fillRect(g.x - 1, g.y - 18 - g.age * .4, 2, 36 + g.age * .8);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawImp(p) {
+      const fade = p.bounced ? p.life / 45 : 1, dir = Math.sign(p.dx);
+      ctx.fillStyle = EVIL;
+      for (let i = 4; i >= 1; i--) {
+        ctx.globalAlpha = (.4 - i * .08) * fade;
+        ctx.fillRect(p.x - dir * (i * 6 + 4) - 1, p.y, 2, 2);
+      }
+      ctx.globalAlpha = fade;
+
+      const { x, y } = p;
+      ctx.fillRect(x - 3.5, y - 2.5, 7, 7);
+      ctx.beginPath();
+      ctx.moveTo(x - 3.5, y - 2.5); ctx.lineTo(x - 1.5, y - 2.5); ctx.lineTo(x - 3.5, y - 5.5);
+      ctx.moveTo(x + 3.5, y - 2.5); ctx.lineTo(x + 1.5, y - 2.5); ctx.lineTo(x + 3.5, y - 5.5);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(x - 2.3, y - .4); ctx.lineTo(x - .5, y + .8);
+      ctx.moveTo(x + 2.3, y - .4); ctx.lineTo(x + .5, y + .8);
+      ctx.stroke();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.lineWidth = 1;
+    }
+
+    function step() {
+      if (!running) return;
+      frame++;
+      const target = Math.min(36, Math.round(((left + width - right) * height) / 26000));
+      if (packets.length < target && frame % 12 === 0) spawn();
+      for (const p of packets) {
+        p.x += p.dx; p.y += p.dy;
+        if (p.glyph && frame % 20 === 0) p.glyph = byte();
+        const atRail = p.rail !== undefined && !p.outgoing && !p.bounced && Math.abs(p.x - p.rail) < Math.abs(p.dx) + (p.evil ? 10 : 0);
+        if (atRail && p.evil) { p.bounced = true; p.dx *= -1.8; p.dy = (Math.random() - .5) * 1.2; pings.push({ x: p.rail, y: p.y, age: 0, blocked: true }); }
+        else if (atRail) { pings.push({ x: p.rail, y: p.y, age: 0 }); p.done = true; }
+        if (p.bounced && --p.life <= 0) p.done = true;
+      }
+      packets = packets.filter((p) => !p.done && p.x > -GRID && p.x < width + GRID && p.y > -GRID * 2 && p.y < height + GRID * 2);
+      for (const g of pings) g.age++;
+      pings = pings.filter((g) => g.age < 30);
+      draw();
+      requestAnimationFrame(step);
+    }
+
+    function resize() {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      width = innerWidth; height = innerHeight;
+      canvas.width = width * dpr; canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const box = main.getBoundingClientRect();
+      left = box.left; right = box.right;
+      packets = []; pings = [];
+      const room = left >= GRID * 3;
+      canvas.hidden = !room;
+      const animate = room && !still.matches;
+      if (animate && !running) { running = true; requestAnimationFrame(step); }
+      if (!animate) { running = false; if (room) draw(); }
+    }
+
+    addEventListener('resize', resize);
+    still.addEventListener('change', resize);
+
+    new MutationObserver(() => { if (!running && !canvas.hidden) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    resize();
+  })();
+</script>

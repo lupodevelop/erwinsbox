@@ -1,0 +1,407 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Icon from '../../components/Icon.astro';
+import { path } from '../../lib/site';
+
+const exchanges = [
+  {
+    id: 'join',
+    title: 'Alice invites Bob',
+    intro: 'Alice creates the room. Bob gets the invitation through a separate channel, such as a message from Alice he already trusts.',
+    messages: [
+      { from: 'Alice', to: 'Bob', title: 'Invitation link', detail: 'Contains the room secret and Alice’s public authority key.', direct: true },
+      { from: 'Bob', to: 'Alice', title: 'Signed request to join', detail: 'Bob creates a session identity and sends his public receive keys with a fresh challenge.' },
+      { from: 'Alice', to: 'Bob', title: 'Approval and signed member list', detail: 'Alice binds the approval to Bob’s request and to this specific list. Bob checks both before joining.' },
+      { from: 'Alice', to: 'Bob', title: 'Alice’s sender keys, sealed to Bob', detail: 'Alice encrypts a key package for Bob and signs it.' },
+      { from: 'Bob', to: 'Alice', title: 'Bob’s sender keys, sealed to Alice', detail: 'Bob sends his own key package. Each direction now has its own keys.' },
+      { from: 'Bob', to: 'Alice', title: 'Encrypted message', detail: 'Bob signs and encrypts the record. Alice checks it and opens it locally.' },
+    ],
+  },
+  {
+    id: 'removal',
+    title: 'Alice removes Carol',
+    intro: 'Carol was a member and still has the old keys. Alice and Bob may receive and apply the membership change at different times.',
+    messages: [
+      { from: 'Alice', to: 'Bob and Carol', title: 'Signed member list: Alice and Bob', detail: 'Alice adopts the new list and creates fresh sender keys. Carol can see the update that removes her.' },
+      { from: 'Alice', to: 'Bob', title: 'Alice sends fresh keys only to Bob', detail: 'Carol can forward or observe traffic and keep old keys. She receives no package with Alice’s new keys.' },
+      { from: 'Bob', to: 'Alice', title: 'Bob adopts the list and sends his fresh keys', detail: 'Bob now stops using his old keys too. If his update was delayed, Carol could still read what Bob sent before adopting it.' },
+      { from: 'Alice', to: 'Bob', title: 'Messages under the new keys', detail: 'Carol cannot open these with her old sender keys. Frames already handed to the relay under the old keys can still arrive later.' },
+    ],
+  },
+];
+
+const slots = ['Padding', 'Padding', 'Message', 'Padding', 'Message', 'Padding'];
+---
+<Layout title="Room privacy" active="manifesto">
+  <section class="page-intro wrap room-hero">
+    <h1>Room privacy</h1>
+    <p>Follow Alice, Bob and Carol through a conversation. See who holds the keys and what the relay sees along the way.</p>
+    <nav class="room-jumps" aria-label="On this page">
+      <a href="#join">Joining <span aria-hidden="true">↓</span></a>
+      <a href="#removal">Removal <span aria-hidden="true">↓</span></a>
+      <a href="#cover">Cover traffic <span aria-hidden="true">↓</span></a>
+      <a href="#close">Closing <span aria-hidden="true">↓</span></a>
+    </nav>
+  </section>
+
+  {exchanges.map((exchange) => (
+    <section class="wrap section-space room-section" aria-labelledby={exchange.id}>
+      <div class="room-story">
+        <div>
+          <h2 id={exchange.id}>{exchange.title}</h2>
+          <p class="room-intro">{exchange.intro}</p>
+        </div>
+        {exchange.id === 'join' && <aside class="room-note"><h3>How keys change</h3><p>A sender derives a fresh message key for each record. A new receive-key epoch applies to future key packages. Removal causes each remaining sender to generate a fresh message chain and frame key when they adopt the new member list.</p></aside>}
+      </div>
+      <figure class:list={['room-sequence', { 'with-carol': exchange.id === 'removal' }]} aria-labelledby={exchange.id}>
+        <div class="sequence-header" aria-hidden="true">
+          <div class="sequence-actors">
+            <span><span class="actor-icon">A</span><strong>Alice</strong><small>Creator</small></span>
+            <span><span class="actor-icon"><Icon name="relay" /></span><strong>Relay</strong><small>Forwards frames</small></span>
+            <span><span class="actor-icon">B</span><strong>Bob</strong><small>Participant</small></span>
+            {exchange.id === 'removal' && <span class="removed-actor"><span class="actor-icon">C</span><strong>Carol</strong><small>Removed member</small></span>}
+          </div>
+        </div>
+        <ol class="sequence-messages">
+          {exchange.messages.map((message) => (
+            <li class:list={[{ 'to-alice': message.to === 'Alice', 'direct-link': message.direct, broadcast: message.to === 'Bob and Carol' }]}>
+              <div class="sequence-payload">
+                <span class="sequence-route">{message.from} <span aria-hidden="true">→</span><span class="sr-only"> to </span> {message.to}{message.direct ? ' · Outside the room' : ''}</span>
+                <strong>{message.title}</strong>
+                <p>{message.detail}</p>
+              </div>
+              <div class="sequence-path" aria-hidden="true"><div class="sequence-line"><span></span></div></div>
+            </li>
+          ))}
+        </ol>
+        {exchange.id === 'join' && <figcaption>After joining, Alice and Bob can compare the room’s safety code over a channel they trust.</figcaption>}
+        {exchange.id === 'removal' && <figcaption>Carol can still read control frames encrypted with the room key she retained. The new sender keys protect message contents.</figcaption>}
+      </figure>
+    </section>
+  ))}
+
+  <section class="wrap section-space room-section cover-section" aria-labelledby="cover">
+    <div class="room-story">
+      <h2 id="cover">Messages and cover traffic</h2>
+      <p class="room-intro">A message that's ready takes a scheduled slot. In an idle slot, Alice sends encrypted padding. Bob processes it without showing anything in the conversation.</p>
+    </div>
+    <figure class="cover-sequence">
+      <div class="cover-track"><p class="mono">Inside Alice’s client</p><ol>{slots.map((slot) => <li class:list={[{ 'real-record': slot === 'Message' }]}>{slot}</li>)}</ol></div>
+      <div class="cover-track"><p class="mono">At the relay</p><ol>{slots.map(() => <li>4,124 B</li>)}</ol></div>
+      <figcaption>Each slot in this example carries a frame of the same size. The relay still sees connections, timing and gaps. File and voice chunks use the same sized frames.</figcaption>
+    </figure>
+  </section>
+
+  <section class="limitations wrap" aria-labelledby="close">
+    <div><h2 id="close">When Alice closes the room</h2></div>
+    <div>
+      <p>Alice sends a signed Close through the relay. Bob’s client ends the session when it verifies that message. If the Close never arrives, the client stops when its existing lease expires. Only Alice can renew that lease.</p>
+      <p>Read-once and timed messages limit access in an honest client. Bob can still save or capture what he receives.</p>
+      <a class="text-link" href={path('verification/#limits')}>Read the verification limits <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .room-hero {
+    padding-block: clamp(3rem, 7vw, 5rem) !important;
+  }
+  .room-jumps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem 1.25rem;
+    margin-top: 1.5rem;
+  }
+  .room-jumps a {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 44px;
+    color: var(--ink);
+    font-size: .88rem;
+    text-decoration-color: var(--faint);
+  }
+  .room-jumps a:hover, .room-jumps span {
+    color: var(--link);
+  }
+  .room-section {
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+  .room-section > .room-story {
+    max-width: 70ch;
+    margin-bottom: 1.5rem;
+  }
+  .room-section > .room-story:has(.room-note) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 2rem;
+    max-width: none;
+  }
+  .cover-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.5fr);
+    align-items: start;
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+  .cover-section > .room-story {
+    margin-bottom: 0;
+  }
+  .room-intro, .room-note p {
+    margin-top: .75rem;
+    color: var(--muted);
+  }
+  .room-note {
+    padding: .4rem 0 .4rem 1rem;
+    border-inline-start: 2px solid var(--link);
+  }
+  .room-note h3 {
+    font-size: 1rem;
+  }
+  .room-note p {
+    margin-top: .35rem;
+    font-size: .85rem;
+  }
+  .room-sequence, .cover-sequence {
+    min-width: 0;
+    margin: 0;
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .room-sequence {
+    --lifeline: color-mix(in srgb, var(--line) 55%, var(--faint));
+    --alice: 16.6667%;
+    --relay: 50%;
+    --bob: 83.3333%;
+    --gap-between-actors: 33.3333%;
+  }
+  .with-carol {
+    --alice: 12.5%;
+    --relay: 37.5%;
+    --bob: 62.5%;
+    --gap-between-actors: 25%;
+  }
+  .sequence-header {
+    border-bottom: 1px solid var(--line);
+  }
+  .sequence-actors {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    text-align: center;
+  }
+  .sequence-actors > span {
+    padding: 1rem .2rem .8rem;
+  }
+  .sequence-actors .actor-icon {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin: 0 auto .4rem;
+    background: var(--blue-soft);
+    color: var(--link);
+    font: 700 .86rem/1 var(--mono);
+    border: 1px solid color-mix(in srgb, var(--link) 25%, var(--line));
+  }
+  .sequence-actors .actor-icon :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+  .sequence-actors .removed-actor .actor-icon {
+    color: var(--ink);
+    background: color-mix(in srgb, var(--amber) 18%, var(--panel));
+    border-color: color-mix(in srgb, var(--amber) 40%, var(--line));
+  }
+  .with-carol .sequence-actors {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .sequence-actors small {
+    display: block;
+    font-size: .73rem;
+    color: var(--muted);
+  }
+  .sequence-messages, .cover-track ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .sequence-messages {
+    position: relative;
+  }
+  .sequence-messages::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 100%;
+    pointer-events: none;
+    background: linear-gradient(var(--lifeline), var(--lifeline)) var(--alice) 0 / 1px 100% no-repeat,
+                linear-gradient(var(--lifeline), var(--lifeline)) var(--relay) 0 / 1px 100% no-repeat,
+                linear-gradient(var(--lifeline), var(--lifeline)) var(--bob) 0 / 1px 100% no-repeat;
+  }
+  .with-carol .sequence-messages::before {
+    background: linear-gradient(var(--lifeline), var(--lifeline)) 12.5% 0 / 1px 100% no-repeat,
+                linear-gradient(var(--lifeline), var(--lifeline)) 37.5% 0 / 1px 100% no-repeat,
+                linear-gradient(var(--lifeline), var(--lifeline)) 62.5% 0 / 1px 100% no-repeat,
+                linear-gradient(var(--lifeline), var(--lifeline)) 87.5% 0 / 1px 100% no-repeat;
+  }
+  .sequence-messages > li {
+    --caption-start: var(--relay);
+    padding-block: .85rem .55rem;
+  }
+  .sequence-messages > .to-alice {
+    --caption-start: var(--alice);
+  }
+  .sequence-payload {
+    width: calc(var(--gap-between-actors) - 1.5rem);
+    margin-inline-start: calc(var(--caption-start) + .75rem);
+    margin-bottom: .55rem;
+  }
+  .sequence-payload strong {
+    display: block;
+    font-size: .95rem;
+  }
+  .sequence-payload p, figcaption {
+    color: var(--muted);
+    font-size: .82rem;
+  }
+  .sequence-route {
+    display: block;
+    font: .72rem/1.6 var(--mono);
+    color: var(--link);
+  }
+  .sequence-line {
+    position: relative;
+    margin-inline: var(--alice) calc(100% - var(--bob));
+    border-top: 1px solid var(--link);
+  }
+  .broadcast .sequence-line {
+    margin-inline-end: var(--alice);
+  }
+  .sequence-line::before {
+    content: '';
+    position: absolute;
+    top: -.27rem;
+    right: 0;
+    width: .45rem;
+    height: .45rem;
+    border-top: 1px solid var(--link);
+    border-right: 1px solid var(--link);
+    transform: rotate(45deg);
+  }
+  .to-alice .sequence-line::before {
+    right: auto;
+    left: 0;
+    transform: rotate(-135deg);
+  }
+  .sequence-line span {
+    position: absolute;
+    left: 50%;
+    top: -.23rem;
+    width: .42rem;
+    height: .42rem;
+    border-radius: 50%;
+    background: var(--link);
+    transform: translateX(-50%);
+  }
+  .broadcast .sequence-line span {
+    left: 33.333%;
+  }
+  .broadcast .sequence-line::after {
+    content: '';
+    position: absolute;
+    left: 66.667%;
+    top: -.23rem;
+    width: .42rem;
+    height: .42rem;
+    border-radius: 50%;
+    background: var(--link);
+    transform: translateX(-50%);
+  }
+  .direct-link .sequence-line {
+    border-top-style: dashed;
+  }
+  .direct-link .sequence-line span {
+    display: none;
+  }
+  figcaption {
+    padding: .85rem 1rem;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .cover-track {
+    padding: 1rem;
+  }
+  .cover-track + .cover-track {
+    border-top: 1px solid var(--line);
+  }
+  .cover-track ol {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: .3rem;
+    margin-top: .35rem;
+  }
+  .cover-track li {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding: .25rem .1rem;
+    border: 1px solid var(--line);
+    text-align: center;
+    color: var(--muted);
+    font: clamp(.52rem, 1.65vw, .8rem)/1.45 var(--mono);
+  }
+  .cover-track .real-record {
+    background: var(--blue-soft);
+    color: var(--link);
+    border-color: var(--link);
+  }
+  @media (max-width: 760px) {
+    .cover-section, .room-section > .room-story:has(.room-note) {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .sequence-actors strong {
+      font-size: .9rem;
+    }
+  }
+  @media (max-width: 620px) {
+    .room-sequence {
+      --lane-width: 44%;
+    }
+    .sequence-actors, .sequence-messages::before {
+      width: var(--lane-width);
+    }
+    .sequence-messages > li {
+      display: grid;
+      grid-template-columns: var(--lane-width) minmax(0, 1fr);
+      align-items: center;
+      padding-block: .55rem;
+    }
+    .sequence-path {
+      grid-area: 1 / 1;
+    }
+    .sequence-payload {
+      grid-area: 1 / 2;
+      width: auto;
+      margin: 0;
+      padding-inline: .55rem .8rem;
+    }
+    .sequence-actors small {
+      display: none;
+    }
+    .sequence-actors strong {
+      font-size: .76rem;
+    }
+    .sequence-actors .actor-icon {
+      width: 1.55rem;
+      height: 1.55rem;
+    }
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

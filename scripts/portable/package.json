@@ -1,0 +1,8 @@
+{
+  "name": "erwinsbox-portable-build",
+  "private": true,
+  "description": "The bundler of the portable page, pinned with the integrity of every package in package-lock.json.",
+  "devDependencies": {
+    "esbuild": "0.25.10"
+  }
+}

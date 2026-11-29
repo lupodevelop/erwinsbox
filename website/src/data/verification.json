@@ -1,0 +1,69 @@
+{
+  "protocol": "v5",
+  "date": "2026-11-29",
+  "verdict": "pass",
+  "steps": [
+    {
+      "name": "Source snapshot",
+      "exitCode": 0
+    },
+    {
+      "name": "Regression and end-to-end checks",
+      "exitCode": 0
+    },
+    {
+      "name": "Protocol and state checks",
+      "exitCode": 0
+    },
+    {
+      "name": "Reproducible build",
+      "exitCode": 0
+    },
+    {
+      "name": "Artifact identity",
+      "exitCode": 0
+    },
+    {
+      "name": "Source snapshot after testing",
+      "exitCode": 0
+    }
+  ],
+  "artifacts": [
+    {
+      "label": "Relay",
+      "file": "erwinsbox-server",
+      "sha256": "0a6a04a368d974261647008290bf0adcb49d6ac917d1ae821c1f775690f7a6b4"
+    },
+    {
+      "label": "Desktop client",
+      "file": "erwinsbox-app",
+      "sha256": "99285d551ee7dca8014212fa8b3f669c82e731fe6d4932b91d50abe8a8db65c2"
+    },
+    {
+      "label": "Portable browser client",
+      "file": "erwins-box.html",
+      "sha256": "8aa1848d5692e124386430fbd452cbe305aa60d7ea16c58db4dfc63505faff1e"
+    }
+  ],
+  "coverTraffic": {
+    "connections": 64,
+    "environment": "Loopback on one host",
+    "fullClients": [
+      "Headless Chrome",
+      "Desktop app in drive mode"
+    ],
+    "lightweightGenerators": 62,
+    "completedAttempts": 1,
+    "attempts": 2,
+    "backlogSlopeFramesPerSecond": [
+      -0.11,
+      0.03
+    ],
+    "desktopPeakQueuedFrames": 35,
+    "browserPeakQueuedFrames": 3,
+    "firstTextAfterViewChangeSeconds": [
+      6,
+      10
+    ]
+  }
+}

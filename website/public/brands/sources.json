@@ -1,0 +1,11 @@
+{
+  "retrievedAt": "2026-11-15T10:37:09.134Z",
+  "assets": [
+    {
+      "file": "rust.svg",
+      "source": "https://raw.githubusercontent.com/rust-lang/rust-artwork/main/logo/rust-logo.svg",
+      "sha256": "9a9549ea02d34dec3a610b8299f1b8121c7b10b14a44d3baec46ba15e9a06ca2",
+      "modifications": "none"
+    }
+  ]
+}

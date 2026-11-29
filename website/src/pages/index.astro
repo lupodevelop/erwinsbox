@@ -1,0 +1,46 @@
+---
+import Layout from '../layouts/Layout.astro';
+import BoxArt from '../components/BoxArt.astro';
+import Icon from '../components/Icon.astro';
+import Mark from '../components/Mark.astro';
+import evidence from '../data/verification.json';
+import { path } from '../lib/site';
+---
+<Layout title="A conversation, just for now" active="home">
+  <section class="hero wrap">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="small-square"></span>Ephemeral group chat · Protocol v5</p>
+      <h1>A conversation.<br /><em>Just for now.</em></h1>
+      <p class="hero-description">Open a box. Share a link. Exchange text, files and voice with end-to-end encryption, a relay you can host yourself, and optional transport over the Tor™ network.</p>
+      <div class="actions"><a class="button primary" href={path('verification/')}>Read the verification <span aria-hidden="true">↗</span></a><a class="text-link" href={path('downloads/')}>Explore the builds <span aria-hidden="true">→</span></a></div>
+      <p class="hero-note">The complete v5 beta candidate passed verification. Public downloads are pending.</p>
+    </div>
+    <BoxArt />
+  </section>
+
+  <section class="capabilities wrap" aria-label="Platform features">
+    <article><span class="feature-symbol"><Icon name="link" /></span><h2>An invitation, not an account</h2><p>The creator approves who joins. Share the link through a trusted channel and compare the full safety code with your group.</p></article>
+    <article><span class="feature-symbol"><Icon name="devices" /></span><h2>Your desktop. Your browser.</h2><p>Use the native desktop app or the browser client, also packaged as a portable HTML file. Rust and JavaScript share test vectors.</p></article>
+    <article><span class="feature-symbol"><Icon name="relay" /></span><h2>A relay you control</h2><p>Host locally or publish an onion service. The relay forwards encrypted frames without opening the messages.</p></article>
+  </section>
+
+  <section class="tor-section wrap" aria-labelledby="tor-heading"><div><p class="eyebrow">Transport privacy</p><h2 class="display" id="tor-heading">Bring your own relay.<br /><em>Reach it over Tor.</em></h2><p>Publish an onion service from your device. Reach it with Tor Browser or the desktop app’s embedded Arti transport. The release gate used the relay over loopback.</p><a class="button light-button" href={path('technology/#tor')}>Explore the Tor setup <span aria-hidden="true">→</span></a></div><div class="transport-diagram" aria-label="Illustrative path: your client, Tor network, your relay"><div><span class="diagram-index">Client</span><strong>Browser · Desktop</strong></div><span class="route-line" aria-hidden="true"></span><div><span class="diagram-index">Transport</span><strong>Tor™ network</strong></div><span class="route-line" aria-hidden="true"></span><div><span class="diagram-index">Destination</span><strong>Your onion service</strong></div><p>Illustrative transport path. Compare your safety code to verify who holds the invitation.</p></div></section>
+
+  <section class="crypto-preview wrap"><div class="section-title"><div><p class="eyebrow">Inside the protocol</p><h2>Message encryption<br />and key delivery.</h2></div><div class="title-actions"><a class="text-link" href={path('technology/#cryptography')}>Read the cryptography →</a></div></div><div class="algorithm-strip"><span>AES-256-GCM</span><span>Ed25519</span><span>X25519 + ML-KEM-768</span><span>HKDF / HMAC-SHA-256</span></div><p class="caption">The verification describes which properties were checked and the assumptions they rely on.</p></section>
+
+  <section class="desktop-section wrap" aria-labelledby="desktop-heading">
+    <div class="desktop-visual" role="img" aria-label="Illustration of the desktop client's create and join workflow">
+      <div class="window-bar"><span aria-hidden="true">● ● ●</span><span>Erwin’s Box · Desktop</span></div>
+      <div class="window-body"><span class="desktop-mark"><Mark /></span><h3>Your box.<br />On your device.</h3><div class="window-option"><strong>Create a box</strong><span>Host a relay · Publish an onion service</span></div><div class="window-option"><strong>Join a box</strong><span>Paste an invitation · Compare the safety code</span></div><p>Arti transport inside the app</p></div>
+      <span class="visual-caption">Workflow illustration</span>
+    </div>
+    <div class="section-copy"><p class="eyebrow">The native desktop client</p><h2 class="display" id="desktop-heading">A window for your chat.<br /><em>Tor built in.</em></h2><p>Create a box on your own device or join an invitation. The candidate desktop build completed end-to-end checks with the browser and real relay.</p><ul class="desktop-features"><li>Exchange text, files and voice with browser participants.</li><li>Compare the group safety code.</li><li>Use message expiry and view-once controls.</li></ul><a class="text-link" href={path('technology/#desktop')}>Inside the desktop client →</a></div>
+  </section>
+
+  <section class="evidence-section wrap">
+    <div class="section-copy"><p class="eyebrow">Protocol v5</p><h2 class="display">Verification results</h2><p>The release gate passed for the complete beta candidate. Read what was checked and compare the hashes of the exact builds used in the tests.</p><a class="text-link" href={path('verification/')}>View verification details <span aria-hidden="true">→</span></a></div>
+    <div class="evidence-panel"><div class="panel-top"><span>Beta candidate</span><span class="badge neutral">Passed · {evidence.date}</span></div><div class="evidence-row"><span>Release gate</span><span>{evidence.steps.length} steps passed</span></div><div class="evidence-row"><span>Clean build and end-to-end</span><span>{evidence.artifacts.length} matching hashes</span></div><div class="evidence-row"><span>Cover traffic load test</span><span>{evidence.coverTraffic.connections} connections</span></div><p class="panel-note"><a href={path('releases/')}>Release status →</a></p></div>
+  </section>
+
+  <section class="limitations wrap"><div><p class="eyebrow">Before you join</p><h2>Ephemeral does not mean<br />impossible to keep.</h2></div><div><p>A participant can copy what they receive. Expiry and view-once behaviour depend on the client. Relays can observe connections and timing.</p><a class="text-link" href={path('verification/#limits')}>Read the verification limits →</a></div></section>
+</Layout>

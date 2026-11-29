@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Erwin's Box</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true">
+    <symbol id="box" viewBox="0 0 64 64">
+      <path d="M22 18 L26 8 L31 17 M33 17 L38 8 L42 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M8 22 L32 14 L56 22 L32 30 Z" class="lid" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M8 22 V46 L32 56 V30 Z" class="sa" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M56 22 V46 L32 56 V30 Z" class="sb" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+      <text x="44" y="47" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor" font-family="ui-monospace, monospace">?</text>
+    </symbol>
+  </svg>
+
+  <main id="lobby" class="lobby">
+    <svg class="logo" aria-hidden="true"><use href="#box"/></svg>
+    <h1>Erwin's Box</h1>
+    <p class="tag">Close the lid. Until someone looks inside, nobody knows what is in it.</p>
+    <form id="enter" autocomplete="off">
+      <div id="server-row" class="stack" hidden>
+        <label for="server">Invite link or server address</label>
+        <input id="server" spellcheck="false" placeholder="http://….onion/#…">
+        <p class="hint">This is the portable Erwin's Box: it runs from a file, so no server can change it.</p>
+      </div>
+      <label for="keyword" id="kw-label">Keyword <span class="opt">(optional)</span></label>
+      <input id="keyword" type="password" maxlength="200" spellcheck="false" autocomplete="off">
+      <p id="kw-hint" class="hint">With a keyword, the link alone does not open the box. Every keyword opens a different box: agree on a real one and a decoy one to give away under pressure. Nobody can tell which is which.</p>
+      <fieldset id="rules-row" class="rules-set">
+        <legend>Rules for everyone in this box</legend>
+        <label class="switch"><input id="cover-all" type="checkbox"> Cover traffic
+          <span class="hint">Everyone sends sealed frames at random intervals, 6 to 16 per second on a drifting Poisson clock, real or padding: the server cannot tell when anyone talks. ~45 KB/s each.</span>
+        </label>
+        <label class="switch"><input id="blur-all" type="checkbox"> Privacy blur
+          <span class="hint">Messages stay blurred on every screen until pointed at.</span>
+        </label>
+        <label class="switch"><input id="crowd" type="checkbox"> Hide in the crowd
+          <span class="hint">The server sees only a bucket shared with about 1/256 of all boxes, not which box this is or how many are inside. Includes cover traffic. Uses more bandwidth.</span>
+        </label>
+      </fieldset>
+      <details id="nodes-row">
+        <summary>Hop between nodes</summary>
+        <label for="nodes">Extra bridged nodes, one per line</label>
+        <textarea id="nodes" rows="2" spellcheck="false" placeholder="http://other-node.onion"></textarea>
+        <p class="hint">Your connection moves at random between this node and these every 20–60 s, so no single node sees your whole session. The nodes must be bridged to each other.</p>
+      </details>
+      <button id="go" type="submit">Close a new box</button>
+      <p id="lobby-err" class="err" role="alert"></p>
+    </form>
+    <p class="fine">End-to-end encrypted in your browser. The server relays sealed, fixed-size frames and stores nothing. Close the tab and the box is gone.</p>
+  </main>
+
+  <div id="chat" class="chat" hidden>
+    <aside class="side">
+      <div class="brand"><svg class="logo sm" aria-hidden="true"><use href="#box"/></svg><span>Erwin's Box</span></div>
+      <div class="sas">
+        <h2>Safety code</h2>
+        <output id="sas-emoji" class="emoji-code" aria-label="Safety emoji"></output>
+        <output id="sas" class="code">····-····-····-····</output>
+        <p class="hint">Compare the emoji on a call or in person. Same emoji for everyone: nobody in the middle, and you all see the same people. They change when someone joins or leaves.</p>
+      </div>
+      <h2>Inside the box</h2>
+      <ul id="members" class="members"></ul>
+      <div class="rules">
+        <h2>Box rules</h2>
+        <p id="rules" class="hint"></p>
+        <p class="hint">Set by whoever opened the box, the same for everyone. Press Esc twice to leave and wipe the page instantly.</p>
+      </div>
+      <div class="invite">
+        <div class="row">
+          <button id="copy" type="button">Copy invite link</button>
+          <button id="qr-btn" type="button" class="ghost" aria-expanded="false" aria-controls="qr">QR</button>
+        </div>
+        <canvas id="qr" class="qr" hidden aria-label="Invite link as QR code"></canvas>
+        <p class="hint" id="invite-hint">Anyone with the link can climb in. Send it privately.</p>
+      </div>
+      <button id="leave" type="button" class="ghost">Open the box (leave)</button>
+    </aside>
+    <section class="room">
+      <header class="status"><span class="dot" id="dot"></span><span id="status">sealing…</span></header>
+      <ol id="log" class="log" aria-live="polite"></ol>
+      <div id="emoji" class="emoji" hidden role="menu" aria-label="Emoji"></div>
+      <form id="composer" class="composer" autocomplete="off">
+        <button id="emoji-btn" type="button" class="icon" aria-label="Emoji" aria-expanded="false" aria-controls="emoji">☺</button>
+        <button id="attach" type="button" class="icon" aria-label="Send a file (max 5 MB)">+</button>
+        <button id="mic" type="button" class="icon" aria-label="Record a voice message (click again to send)" aria-pressed="false">🎤</button>
+        <button id="once" type="button" class="icon" aria-label="View once: the next message opens once, then it is gone" aria-pressed="false" title="View once">📦</button>
+        <input id="file" type="file" hidden>
+        <textarea id="text" rows="1" maxlength="2000" placeholder="Say something into the box…" aria-label="Message"></textarea>
+        <select id="ttl" aria-label="Messages vanish after">
+          <option value="0">keep</option>
+          <option value="30">30 s</option>
+          <option value="300">5 min</option>
+          <option value="3600">1 h</option>
+          <option value="86400">1 day</option>
+        </select>
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import evidence from '../../data/verification.json';
+import { catalog, path } from '../../lib/site';
+---
+<Layout title="Releases" active="releases">
+  <section class="page-intro wrap proof-hero">
+    <div>
+      <h1>Releases</h1>
+      <p class="proof-lead">The v5 beta candidate passed verification on <time datetime={evidence.date}>{evidence.date}</time>. The public download catalogue has {catalog.releases.length ? `${catalog.releases.length} published versions.` : 'no published release yet.'}</p>
+      <div class="actions"><a class="button primary" href={path('verification/')}>Read the verification</a><a class="text-link" href={path('downloads/')}>Downloads</a></div>
+    </div>
+    <aside class="proof-slip" aria-label="Release status">
+      <div class="proof-slip-heading"><strong>v5 beta candidate</strong><span class="mono">Verified</span></div>
+      <dl>
+        <div><dt>Release gate</dt><dd>Passed</dd></div>
+        <div><dt>Clean rebuild</dt><dd>{evidence.artifacts.length} matching SHA-256 hashes</dd></div>
+        <div><dt>Public release</dt><dd>{catalog.releases.length ? 'See published versions' : 'Pending'}</dd></div>
+      </dl>
+    </aside>
+  </section>
+  {catalog.releases.length > 0 && <section class="wrap proof-section"><h2>Published versions</h2><div class="proof-checks">{catalog.releases.map((release) => <article><h3><a href={path(`releases/${release.version}/`)}>{release.version}</a></h3><p>{release.channel === 'verified' ? 'Verified release' : 'Development build'}</p></article>)}</div></section>}
+  <section class="wrap proof-section" id="checks">
+    <h2>Candidate checks</h2>
+    <ul class="proof-steps">{evidence.steps.map((step) => <li><span>{step.name}</span><span class="mono">{step.exitCode === 0 ? 'Passed' : 'Failed'}</span></li>)}</ul>
+  </section>
+</Layout>

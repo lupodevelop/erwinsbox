@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { catalog, path } from '../../lib/site';
+const platforms = [
+  ['Desktop', 'Native app', 'The candidate desktop binary completed end-to-end checks against the browser.'],
+  ['Relay', 'Self-hosted relay', 'The tested relay binary forwards encrypted frames.'],
+  ['Browser', 'Portable page', 'The browser client is packaged as one verified HTML file.'],
+];
+const verified = catalog.releases.filter((r) => r.channel === 'verified');
+const development = catalog.releases.filter((r) => r.channel === 'development');
+---
+<Layout title="Download builds" active="downloads">
+  <section class="page-intro wrap"><p class="eyebrow">Downloads / two distinct channels</p><h1>Choose your build.<br /><em>Know its status.</em></h1><p>Verified releases and development builds have separate paths. Each download must identify its source revision, target platform and checksum.</p></section>
+  <section class="wrap download-channels"><article class="channel primary-channel"><span class="badge neutral">{verified.length ? `${verified.length} releases in the catalogue` : 'No release published'}</span><h2>Verified release</h2><p>A tagged version accompanied by the required checks and formal verification within its stated scope.</p><div class="channel-bottom">{verified.length ? <a class="text-link" href="#published">View published artifacts →</a> : <span class="unavailable">The verified candidate is ready. Downloads are pending publication.</span>}<a class="text-link" href={path('verification/')}>Read the scope →</a></div></article><article class="channel"><span class="badge neutral">{development.length ? `${development.length} builds in the catalogue` : 'No build in the catalogue'}</span><h2>Development builds</h2><p>Project increments with ordinary tests and analysis. They do not inherit the formal verification of a previous release.</p><div class="channel-bottom">{development.length ? <a class="text-link" href="#published">View development builds →</a> : <span class="unavailable">No artifact in the catalogue</span>}<span class="caption">Each build lists its availability and expiry.</span></div></article></section>
+  {catalog.releases.length > 0 && <section class="wrap section-space" id="published"><h2>Published artifacts</h2>{catalog.releases.map((release) => <article class="release-card"><h3>{release.version} · {release.channel === 'verified' ? 'Verified release' : 'Development'}</h3><p class="mono">Commit {release.commit}</p>{release.assets.map((asset) => <div class="asset"><a class="button primary" href={asset.url}>Download {asset.name} ↗</a><p>{asset.target} · {(asset.bytes / 1048576).toFixed(1)} MB</p><code>SHA-256 {asset.sha256}</code></div>)}<a class="text-link" href={path(`releases/${release.version}/`)}>Release reports and contributions →</a></article>)}</section>}
+  <section class="wrap section-space"><div class="section-title"><h2>Ways to use Erwin’s Box</h2><span class="mono">Targets</span></div><div class="platform-grid">{platforms.map(([kind, title, detail]) => <article><p class="eyebrow">{kind}</p><h3>{title}</h3><p>{detail}</p></article>)}</div></section>
+  <section class="wrap notice"><strong>Before running a build</strong><p>Compare the checksum with the release and read its report. A checksum identifies bytes; alone, it proves neither the file’s origin nor the program’s security.</p></section>
+</Layout>

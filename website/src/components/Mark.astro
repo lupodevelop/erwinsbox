@@ -1,0 +1,8 @@
+---
+interface Props { large?: boolean }
+const { large = false } = Astro.props;
+---
+<svg viewBox="0 0 40 44" fill="none" class:list={['box-mark', { large }]} aria-hidden="true">
+  <path d="m20 3 17 9v20l-17 9L3 32V12L20 3Z" stroke="currentColor" stroke-width="2" />
+  <path d="m3 12 17 9 17-9M20 21v20M12 8l17 9" stroke="currentColor" stroke-width="2" />
+</svg>

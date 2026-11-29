@@ -1,0 +1,33 @@
+[package]
+name = "erwinsbox-proto"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+aes-gcm = "0.10"
+base64 = "0.22"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+hkdf = "0.12"
+hmac = "0.12"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+rand_core = { version = "0.6", features = ["getrandom"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+unicode-normalization = "0.1"
+ml-kem = { version = "0.3", features = ["getrandom", "zeroize"] }
+zeroize = "1"
+
+[features]
+# Test hooks: a client's lease-request and record counters, its clocks and its state. Never part of a release build.
+testing = []
+
+[[example]]
+name = "v5_session"
+required-features = ["testing"]
+
+# The client tests drive the clocks and read the state through the test hooks.
+[[test]]
+name = "v5_client"
+required-features = ["testing"]

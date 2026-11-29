@@ -1,0 +1,10 @@
+[workspace]
+resolver = "2"
+members = ["crates/proto", "crates/server", "crates/cli", "crates/app"]
+
+[profile.release]
+panic = "abort"
+
+# PBKDF2 (600k rounds) is unusable unoptimized; keep our own crates debuggable.
+[profile.dev.package."*"]
+opt-level = 3

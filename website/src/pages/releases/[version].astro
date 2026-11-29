@@ -1,0 +1,13 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { catalog } from '../../lib/site';
+import type { Release } from '../../lib/site';
+export function getStaticPaths() { return catalog.releases.map((release) => ({ params: { version: release.version }, props: { release } })); }
+const { release } = Astro.props as { release: Release };
+---
+<Layout title={`Release ${release.version}`}>
+  <section class="page-intro wrap"><p class="eyebrow">Release / {release.channel === 'verified' ? 'Verified within its stated scope' : 'Development'}</p><h1>{release.version}</h1><p class="mono">Commit {release.commit}</p></section>
+  <section class="wrap section-space"><h2>Download</h2>{release.assets.map((a) => <article class="asset"><a href={a.url}>{a.name} ↗</a><p>{a.target}</p><code>SHA-256 {a.sha256}</code></article>)}</section>
+  <section class="wrap section-space"><h2>Reports for this revision</h2>{release.reportIds.map((id) => { const report = catalog.reports.find((r) => r.id === id)!; return <article class="report-entry"><h3>{report.title}</h3><p>{report.scope}</p><a href={report.url}>Open report ↗</a></article>; })}</section>
+  <section class="wrap section-space"><h2>Release contributions</h2><p>Credits describe recorded contributions, not a security endorsement.</p>{release.contributors.length ? release.contributors.map((c) => <p><strong>{c.name}</strong> · {c.role}</p>) : <p>Attribution has not been published yet.</p>}</section>
+</Layout>

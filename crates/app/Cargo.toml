@@ -1,0 +1,31 @@
+[package]
+name = "erwinsbox-app"
+version = "0.1.0"
+edition = "2021"
+description = "Erwin's Box desktop app: Tor built in, host or join a box with one click"
+
+[[bin]]
+name = "erwinsbox-app"
+path = "src/main.rs"
+
+[dependencies]
+# Rune is pre-release: pinned to one commit of its `dev` branch (never rewritten).
+rune = { git = "https://github.com/anomalyco/rune", rev = "d64c642eb39f44bc470b94d7248342adcd2daf32" }
+erwinsbox-proto = { path = "../proto" }
+erwinsbox-server = { path = "../server" }
+arti-client = { version = "0.48", features = ["onion-service-service", "onion-service-client", "tokio"] }
+tor-hsservice = "0.48"
+tor-cell = "0.48"
+tor-rtcompat = "0.48"
+safelog = "0.10"
+axum = "0.8"
+futures = "0.3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "io-util"] }
+tokio-tungstenite = "0.30"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }
+erwinsbox-proto = { path = "../proto", features = ["testing"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

@@ -1,0 +1,21 @@
+[package]
+name = "erwinsbox-server"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+axum = { version = "0.8", features = ["ws", "query"] }
+futures-util = "0.3"
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio", "service"] }
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "process", "signal"] }
+tokio-socks = "0.5"
+tokio-tungstenite = "0.30"
+erwinsbox-proto = { path = "../proto" }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["io-util"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

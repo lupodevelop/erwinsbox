@@ -1,0 +1,61 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import evidence from '../../data/verification.json';
+import { path } from '../../lib/site';
+const checks = [
+  ['Removal and key distribution', 'TLA+ / ProVerif', 'Explored bounded membership and queue transitions. A symbolic check covers how clients seal the same generation again. Client tests cover the transition at the socket.'],
+  ['Admission, leases and closure', 'TLA+ / ProVerif', 'Checked approval and re-entry, authenticated Close, and local lease expiry when Close is lost. Lease bounds depend on the stated local-clock assumptions.'],
+  ['Transfers and presentation', 'TLA+ / Rust / JavaScript', 'Checked that partial transfers stay hidden, queued chunks stop after removal or closure, and a replay neither reopens a read-once message nor extends its expiry.'],
+  ['Client interoperability and provenance', 'Browser / desktop / relay', 'Ran end-to-end tests on the three artifacts below. A clean rebuild reproduced their SHA-256 hashes.'],
+];
+---
+<Layout title="Verification" active="verification">
+  <section class="page-intro wrap proof-hero">
+    <div>
+      <p class="eyebrow">Protocol v5 · 29 November 2026</p>
+      <h1>Verification</h1>
+      <p class="proof-lead">The complete beta candidate passed its release gate. Here are the checks, the exact builds they ran against, and the limits of the result.</p>
+      <div class="actions">
+        <a class="button primary" href={path('evidence/v5.json')} download>Download verification summary</a>
+        <a class="text-link" href="#artifacts">View checksums</a>
+      </div>
+    </div>
+    <aside class="proof-slip" aria-label="Verification gate">
+      <div class="proof-slip-heading"><strong>Release gate</strong><span class="mono">v5</span></div>
+      <p class="proof-pass"><span aria-hidden="true"></span>{evidence.steps.length} checks passed</p>
+      <ul class="proof-steps">{evidence.steps.map((step) => <li><span>{step.name}</span><span class="mono">Exit {step.exitCode}</span></li>)}</ul>
+    </aside>
+  </section>
+
+  <section class="wrap proof-section" id="acceptance">
+    <h2>What was verified</h2>
+    <div class="proof-checks">{checks.map(([title, tools, detail]) => <article><div><h3>{title}</h3><p class="mono">{tools}</p></div><p>{detail}</p></article>)}</div>
+  </section>
+
+  <section class="wrap proof-section" id="cover">
+    <h2>Cover traffic at 64 connections</h2>
+    <p class="proof-lead">The relay, Chrome headless and the desktop app ran on one host over loopback. The creator and the other 61 members were lightweight generators. One attempt was inconclusive after generators disconnected. The second completed all phases.</p>
+    <dl class="proof-metrics">
+      <div><dt>Peak measured backlog · browser</dt><dd>{evidence.coverTraffic.browserPeakQueuedFrames} frames</dd></div>
+      <div><dt>Peak measured backlog · desktop</dt><dd>{evidence.coverTraffic.desktopPeakQueuedFrames} frames</dd></div>
+      <div><dt>First text after a view change</dt><dd>{evidence.coverTraffic.firstTextAfterViewChangeSeconds.join('–')} s</dd></div>
+    </dl>
+    <p>Both clients completed text, file and voice exchanges, renewed their leases and closed on the creator’s signal. Backlog growth ranged from −0.11 to 0.03 frames/s across the measured phases.</p>
+  </section>
+
+  <section class="wrap proof-section" id="artifacts">
+    <div class="proof-section-heading"><h2>Artifact hashes</h2><a class="text-link" href={path('evidence/SHA256SUMS')} download>Download SHA-256 sums</a></div>
+    <p>The source snapshot, clean rebuild and end-to-end logs agree on these hashes.</p>
+    <dl class="proof-hashes">{evidence.artifacts.map(({ label, file, sha256 }) => <div><dt>{label}<small>{file}</small></dt><dd><code>{sha256}</code></dd></div>)}</dl>
+  </section>
+
+  <section class="wrap proof-section" id="limits">
+    <h2>Limits of the result</h2>
+    <ul class="plain-list proof-limits">
+      <li>Symbolic proofs use idealized cryptography and stated assumptions. Exhaustive state checks cover finite domains. The maintainer ran this verification. Independent review remains pending.</li>
+      <li>Removal takes effect at each sender when it adopts the new view. A removed member can still read control traffic encrypted under the room key and records already handed to the transport under its old keys.</li>
+      <li>When Close is lost, a client ends on its existing lease deadline under the local-clock assumptions. Recipients can retain plaintext, even for read-once or timed messages.</li>
+      <li>The 64-connection test measures two full clients and a lightweight creator. It covers that load and environment. Relays can still observe connection metadata and timing.</li>
+    </ul>
+  </section>
+</Layout>

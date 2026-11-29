@@ -1,0 +1,15 @@
+{
+  "name": "erwins-box-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.23.4" },
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "build": "node scripts/validate-data.mjs && astro build",
+    "preview": "astro preview --host 127.0.0.1",
+    "test": "node --test test/*.test.mjs"
+  },
+  "packageManager": "npm@12.2.2",
+  "dependencies": { "astro": "7.4.12" }
+}

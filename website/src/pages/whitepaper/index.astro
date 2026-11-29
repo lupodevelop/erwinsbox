@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { path } from '../../lib/site';
+---
+<Layout title="Protocol overview" description="Protocol v5 membership, encryption and verification." active="technology">
+  <section class="page-intro wrap">
+    <h1>Protocol v5</h1>
+    <p>The creator signs membership changes. Members encrypt messages using sender keys delivered individually to the approved participants.</p>
+  </section>
+  <section class="wrap proof-section">
+    <h2>Protocol and evidence</h2>
+    <div class="proof-checks">
+      <article><h3><a href={path('manifesto/')}>Room privacy</a></h3><p>How invites, removal, key changes and cover traffic work.</p></article>
+      <article><h3><a href={path('technology/#cryptography')}>Cryptography</a></h3><p>The primitives used for encryption, key delivery and signatures.</p></article>
+      <article><h3><a href={path('verification/')}>Verification</a></h3><p>The checked properties, the release results and the exact artifact hashes.</p></article>
+    </div>
+  </section>
+</Layout>

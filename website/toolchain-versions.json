@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-11-15T10:12:05.547Z",
+  "versions": {
+    "astro": "7.4.12",
+    "npm": "12.2.2",
+    "node": "26.13.1",
+    "semgrep": "1.185.0",
+    "audit": "0.23.0",
+    "rust": "1.100.0"
+  },
+  "actions": {
+    "checkout": {
+      "version": "v7.0.1",
+      "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1"
+    },
+    "setup-node": {
+      "version": "v7.1.0",
+      "sha": "949feb2413d6458794dcd2491c4babbbce0c15c1"
+    },
+    "upload-artifact": {
+      "version": "v7.0.2",
+      "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
+    }
+  },
+  "sources": {
+    "astro": "https://registry.npmjs.org/astro/latest",
+    "npm": "https://registry.npmjs.org/npm/latest",
+    "node": "https://nodejs.org/dist/index.json",
+    "semgrep": "https://pypi.org/pypi/semgrep/json",
+    "audit": "https://crates.io/api/v1/crates/cargo-audit",
+    "rust": "https://static.rust-lang.org/dist/channel-rust-stable.toml"
+  }
+}
