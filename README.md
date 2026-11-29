@@ -4,6 +4,8 @@
   <img src="website/public/erwins-box.svg" alt="The Erwin’s Box illustration: a cat in an open blue and yellow box" width="320">
 </p>
 
+The name and the cat in the logo are a nod to Erwin Schrödinger’s thought experiment. In Erwin’s Box, encryption is what keeps the conversation sealed.
+
 > **Protocol v5 is in beta.** The security guarantees apply within the scope and assumptions of the verification performed. Independent verification is pending, and feedback is welcome.
 
 End-to-end encrypted group chat for the browser and desktop. Rooms support text, files, voice, read-once messages, expiry and cover traffic. The creator approves who joins and can remove members or close the room.
